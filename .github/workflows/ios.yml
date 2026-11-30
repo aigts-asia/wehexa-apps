@@ -67,7 +67,7 @@ jobs:
           set -o pipefail
           xcodebuild -project ElementX.xcodeproj -scheme ElementX -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -skipMacroValidation -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO build | tail -50
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build | tail -80
 
       - name: Archive and upload to TestFlight
         if: ${{ github.event.inputs.testflight == 'true' || startsWith(github.ref, 'refs/tags/') }}
