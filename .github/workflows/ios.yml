@@ -6,6 +6,10 @@ name: WeHexa iOS
 on:
   workflow_dispatch:
     inputs:
+      release_tag:
+        description: "Attach outputs to this existing release tag (set by the Release workflow)"
+        required: false
+        default: ""
       upstream_ref:
         description: "element-x-ios tag (empty = version pinned in brand.json)"
         required: false
@@ -109,10 +113,11 @@ jobs:
         with:
           name: wehexa-ios
           path: out/*
-      - if: startsWith(github.ref, 'refs/tags/')
+      - if: ${{ startsWith(github.ref, 'refs/tags/') || github.event.inputs.release_tag != '' }}
         uses: softprops/action-gh-release@v2
         with:
-          prerelease: ${{ contains(github.ref_name, '-') }}
-          name: WeHexa ${{ github.ref_name }}
+          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
+          prerelease: ${{ contains(github.event.inputs.release_tag || github.ref_name, '-') }}
+          name: WeHexa ${{ github.event.inputs.release_tag || github.ref_name }}
           body_path: brand/.github/release-notes.md
           files: out/*

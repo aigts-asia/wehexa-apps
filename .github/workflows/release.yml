@@ -1,0 +1,37 @@
+name: WeHexa Release
+
+# Creates the tag + GitHub release, then starts the Android, iOS and Web/Desktop builds,
+# which upload their files to that release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v0.1.0 (a suffix such as v0.1.0-test marks it as pre-release)"
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          PRE=""
+          case "$TAG" in *-*) PRE="--prerelease";; esac
+          gh release create "$TAG" --target "$GITHUB_SHA" $PRE \
+            --title "WeHexa $TAG" --notes-file .github/release-notes.md
+      - name: Start the builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          for wf in android.yml ios.yml web-desktop.yml; do
+            gh workflow run "$wf" --ref "$GITHUB_REF_NAME" -f release_tag="$TAG"
+          done
