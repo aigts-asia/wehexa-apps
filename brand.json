@@ -85,7 +85,7 @@
   "allowSelfRegistration": false,
   "upstream": {
     "android": "v26.11.1",
-    "ios": "release/26.11.3",
+    "ios": "release/26.09.2",
     "web": "v1.12.36"
   },
   "webClientHost": "chat.wehexa.net",

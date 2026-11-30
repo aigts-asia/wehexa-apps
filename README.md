@@ -110,7 +110,7 @@ python3 scripts/make_assets.py
 python3 scripts/rebrand_android.py /tmp/a
 ```
 
-Các phiên bản hiện đang ghim: Android `v26.11.1`, iOS `release/26.11.3`, Web và Desktop `v1.12.36`. Cả ba script đã được chạy thử thành công trên đúng các phiên bản này.
+Các phiên bản hiện đang ghim: Android `v26.11.1`, iOS `release/26.09.2`, Web và Desktop `v1.12.36`. iOS tạm ghim ở bản cũ hơn vì từ `release/26.10.x` Element yêu cầu Xcode 27, mà máy Mac của GitHub hiện chỉ có tới Xcode 26.6. Khi GitHub có Xcode 27, đổi `upstream.ios` lên bản mới nhất là xong.
 
 ## Những gì đã đổi và những gì còn giữ
 
