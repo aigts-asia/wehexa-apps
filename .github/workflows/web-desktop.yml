@@ -85,6 +85,7 @@ jobs:
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: out/*
 
   desktop:
@@ -147,6 +148,7 @@ jobs:
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             ew/apps/desktop/dist/*.deb
             ew/apps/desktop/dist/*.AppImage
