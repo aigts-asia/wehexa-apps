@@ -92,13 +92,9 @@ Cùng workflow "WeHexa Web + Desktop" build ra `.msi` cho Windows, `.dmg` cho ma
 
 ## Phát hành một phiên bản
 
-Khi đã ổn, gắn tag cho repo này:
+Vào tab Actions của repo, chọn "WeHexa Release", bấm "Run workflow" và nhập tên phiên bản (ví dụ `v1.0.0`). Workflow này tạo tag và trang Release, rồi tự chạy ba workflow build. Khoảng 20 phút sau, APK, bản web, bộ cài desktop cùng các gói mã nguồn đã đổi thương hiệu sẽ có đủ trên trang Releases. Tên có hậu tố như `v1.0.0-test` sẽ được đánh dấu là bản thử (pre-release). Nội dung ghi chú phát hành lấy từ file `.github/release-notes.md`.
 
-```bash
-git tag v1.0.0 && git push origin v1.0.0
-```
-
-Cả ba workflow sẽ chạy và gom APK, bản web, bộ cài desktop cùng các gói mã nguồn đã đổi thương hiệu vào một GitHub Release.
+Trên Android, nên tải file `WeHexa-android-arm64-v8a-release.apk` (khoảng 120 MB) cho hầu hết điện thoại đời mới. File `universal` chạy trên mọi máy nhưng nặng gần gấp ba.
 
 ## Nâng cấp lên bản Element mới
 
