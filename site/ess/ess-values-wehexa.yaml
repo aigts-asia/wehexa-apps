@@ -1,0 +1,89 @@
+# Merge into your ESS Community values (helm upgrade ... -f ess-values-wehexa.yaml).
+# If you already have elementWeb.additional.user-config.json, merge the JSON by hand.
+elementWeb:
+  additional:
+    user-config.json: |
+      {
+        "brand": "WeHexa",
+        "default_theme": "custom-WeHexa Light",
+        "privacy_policy_url": "https://hexagon.global/wehexa/privacy",
+        "branding": {
+          "auth_header_logo_url": "https://hexagon.global/wehexa/logo-circle.svg",
+          "auth_footer_links": [
+            {
+              "text": "Hexagon Consulting Hub",
+              "url": "https://hexagon.global"
+            }
+          ]
+        },
+        "setting_defaults": {
+          "custom_themes": [
+            {
+              "name": "WeHexa Light",
+              "is_dark": false,
+              "colors": {
+                "accent-color": "#0071E3",
+                "primary-color": "#0071E3"
+              },
+              "compound": {
+                "--cpd-color-bg-accent-rest": "#0071E3",
+                "--cpd-color-bg-accent-hovered": "#0062C4",
+                "--cpd-color-bg-accent-pressed": "#0054A8",
+                "--cpd-color-bg-accent-selected": "#D6EEFC",
+                "--cpd-color-bg-accent-subtle": "#EAF6FE",
+                "--cpd-color-bg-badge-accent": "#CDEBFC",
+                "--cpd-color-border-accent-primary": "#0071E3",
+                "--cpd-color-border-accent-subtle": "#13A8F0",
+                "--cpd-color-icon-accent-primary": "#0071E3",
+                "--cpd-color-icon-accent-tertiary": "#13A8F0",
+                "--cpd-color-text-action-accent": "#0071E3",
+                "--cpd-color-text-badge-accent": "#0B3F8F",
+                "--cpd-color-gradient-action-stop1": "#13A8F0",
+                "--cpd-color-gradient-action-stop2": "#0A8FE8",
+                "--cpd-color-gradient-action-stop3": "#0071E3",
+                "--cpd-color-gradient-action-stop4": "#0B0F5C",
+                "--cpd-color-gradient-subtle-stop1": "rgba(19, 168, 240, 0.4)",
+                "--cpd-color-gradient-subtle-stop2": "rgba(19, 168, 240, 0.3)",
+                "--cpd-color-gradient-subtle-stop3": "rgba(19, 168, 240, 0.2)",
+                "--cpd-color-gradient-subtle-stop4": "rgba(19, 168, 240, 0.12)",
+                "--cpd-color-gradient-subtle-stop5": "rgba(19, 168, 240, 0.06)"
+              }
+            },
+            {
+              "name": "WeHexa Dark",
+              "is_dark": true,
+              "colors": {
+                "accent-color": "#1A7FD9",
+                "primary-color": "#4AACF7"
+              },
+              "compound": {
+                "--cpd-color-bg-accent-rest": "#1A7FD9",
+                "--cpd-color-bg-accent-hovered": "#2E8FE3",
+                "--cpd-color-bg-accent-pressed": "#47A3EE",
+                "--cpd-color-bg-accent-selected": "#0A2547",
+                "--cpd-color-bg-accent-subtle": "#071A33",
+                "--cpd-color-bg-badge-accent": "#0C2C55",
+                "--cpd-color-border-accent-primary": "#1A7FD9",
+                "--cpd-color-border-accent-subtle": "#0B5DA8",
+                "--cpd-color-icon-accent-primary": "#4AACF7",
+                "--cpd-color-icon-accent-tertiary": "#2A8BD6",
+                "--cpd-color-text-action-accent": "#4AACF7",
+                "--cpd-color-text-badge-accent": "#8FD0FB",
+                "--cpd-color-gradient-action-stop1": "#13A8F0",
+                "--cpd-color-gradient-action-stop2": "#1A7FD9",
+                "--cpd-color-gradient-action-stop3": "#0B4FB0",
+                "--cpd-color-gradient-action-stop4": "#0B0F5C",
+                "--cpd-color-gradient-subtle-stop1": "rgba(26, 127, 217, 0.4)",
+                "--cpd-color-gradient-subtle-stop2": "rgba(26, 127, 217, 0.3)",
+                "--cpd-color-gradient-subtle-stop3": "rgba(26, 127, 217, 0.2)",
+                "--cpd-color-gradient-subtle-stop4": "rgba(26, 127, 217, 0.12)",
+                "--cpd-color-gradient-subtle-stop5": "rgba(26, 127, 217, 0.06)"
+              }
+            }
+          ],
+          "language": "vi"
+        },
+        "element_call": {
+          "brand": "WeHexa Call"
+        }
+      }

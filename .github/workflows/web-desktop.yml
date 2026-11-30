@@ -1,0 +1,154 @@
+name: WeHexa Web + Desktop
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "element-web tag (empty = version pinned in brand.json)"
+        required: false
+        default: ""
+      desktop:
+        description: "Also build desktop installers"
+        type: boolean
+        default: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      ref: ${{ steps.ver.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: brand
+      - id: ver
+        run: |
+          REF="${{ github.event.inputs.upstream_ref }}"
+          [ -z "$REF" ] && REF=$(jq -r .upstream.web brand/brand.json)
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: element-hq/element-web
+          ref: ${{ steps.ver.outputs.ref }}
+          path: ew
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin && pip install pillow
+      - name: Apply WeHexa branding
+        run: |
+          python3 brand/scripts/make_assets.py
+          python3 brand/scripts/rebrand_web.py "$GITHUB_WORKSPACE/ew"
+      - name: Snapshot patched source (AGPL source + input for desktop jobs)
+        run: |
+          mkdir -p out
+          tar --exclude='./.git' -czf out/WeHexa-web-desktop-source.tar.gz -C ew .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: patched-source
+          path: out/WeHexa-web-desktop-source.tar.gz
+      - name: Read pnpm version
+        id: pnpmv
+        run: echo "v=$(jq -r '.devEngines.packageManager.version // .packageManager // "10"' ew/package.json | sed 's/^pnpm@//; s/+.*//')" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ steps.pnpmv.outputs.v }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ew/pnpm-lock.yaml
+      - name: Install and build Element Web
+        working-directory: ew
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: |
+          pnpm install --frozen-lockfile --filter "element-web..."
+          pnpm --filter element-web run build
+      - name: Package webapp
+        run: |
+          cp ew/apps/web/config.wehexa.json ew/apps/web/webapp/config.json
+          tar -czf out/WeHexa-web-${{ steps.ver.outputs.ref }}.tar.gz -C ew/apps/web/webapp .
+          cp brand/assets/generated/web/ess-element-web-config.json out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webapp
+          path: ew/apps/web/webapp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wehexa-web
+          path: out/*
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+
+  desktop:
+    needs: web
+    if: ${{ github.event_name == 'push' || github.event.inputs.desktop == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: "--linux deb AppImage"
+          - os: windows-latest
+            target: "--win msi"
+          - os: macos-latest
+            target: "--mac dmg --universal"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: patched-source
+      - name: Unpack patched source
+        run: mkdir ew && tar -xzf WeHexa-web-desktop-source.tar.gz -C ew
+      - name: Read pnpm version
+        id: pnpmv
+        run: echo "v=$(jq -r '.devEngines.packageManager.version // .packageManager // "10"' ew/package.json | sed 's/^pnpm@//; s/+.*//')" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ steps.pnpmv.outputs.v }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: webapp
+          path: ew/apps/desktop/webapp
+      - name: Build desktop app
+        working-directory: ew
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: |
+          pnpm install --frozen-lockfile --filter element-desktop
+          cd apps/desktop
+          cp wehexa/config.json webapp/config.json
+          pnpm run asar-webapp
+          cp wehexa/build.json variant.json
+          VARIANT_PATH=variant.json pnpm run build --publish never ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wehexa-desktop-${{ runner.os }}
+          path: |
+            ew/apps/desktop/dist/*.deb
+            ew/apps/desktop/dist/*.AppImage
+            ew/apps/desktop/dist/*.msi
+            ew/apps/desktop/dist/*.dmg
+          if-no-files-found: warn
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ew/apps/desktop/dist/*.deb
+            ew/apps/desktop/dist/*.AppImage
+            ew/apps/desktop/dist/*.msi
+            ew/apps/desktop/dist/*.dmg

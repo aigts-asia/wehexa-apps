@@ -1,0 +1,93 @@
+{
+  "appName": "WeHexa",
+  "appNameShort": "WeHexa",
+  "company": "Hexagon Consulting Hub",
+  "website": "https://hexagon.global",
+  "privacyUrl": "https://hexagon.global/wehexa/privacy",
+  "termsUrl": "https://hexagon.global/wehexa/terms",
+  "supportEmail": "support@hexagon.global",
+  "serverName": "wehexa.net",
+  "homeserverUrl": "https://matrix.wehexa.net",
+  "android": {
+    "applicationId": "net.wehexa.app",
+    "oauthSchemeReversed": "global.hexagon",
+    "oauthClientPath": "wehexa/android",
+    "pusherAppId": "net.wehexa.app.android"
+  },
+  "ios": {
+    "bundleIdBase": "net.wehexa.app",
+    "appGroup": "group.net.wehexa.app",
+    "developmentTeam": "SET_YOUR_TEAM_ID",
+    "urlScheme": "wehexa",
+    "oauthClientPath": "wehexa/ios",
+    "pusherAppId": "net.wehexa.app.ios"
+  },
+  "desktop": {
+    "appId": "net.wehexa.desktop",
+    "protocol": "net.wehexa.desktop"
+  },
+  "colors": {
+    "brandCyan": "#13A8F0",
+    "brandBlue": "#0071E3",
+    "brandNavy": "#0B0F5C",
+    "mist": "#F5F5F7",
+    "ink": "#1D1D1F",
+    "light": {
+      "accentRest": "#0071E3",
+      "accentHovered": "#0062C4",
+      "accentPressed": "#0054A8",
+      "accentSubtle": "#EAF6FE",
+      "accentSelected": "#D6EEFC",
+      "badgeAccentBg": "#CDEBFC",
+      "badgeAccentText": "#0B3F8F",
+      "accentBorderSubtle": "#13A8F0",
+      "iconAccentTertiary": "#13A8F0",
+      "gradient": [
+        "#13A8F0",
+        "#0A8FE8",
+        "#0071E3",
+        "#0B0F5C"
+      ]
+    },
+    "dark": {
+      "accentRest": "#1A7FD9",
+      "accentHovered": "#2E8FE3",
+      "accentPressed": "#47A3EE",
+      "accentText": "#4AACF7",
+      "accentSubtle": "#071A33",
+      "accentSelected": "#0A2547",
+      "badgeAccentBg": "#0C2C55",
+      "badgeAccentText": "#8FD0FB",
+      "accentBorderSubtle": "#0B5DA8",
+      "iconAccentTertiary": "#2A8BD6",
+      "gradient": [
+        "#13A8F0",
+        "#1A7FD9",
+        "#0B4FB0",
+        "#0B0F5C"
+      ]
+    },
+    "lightHc": {
+      "accentRest": "#0054A8",
+      "accentHovered": "#00478F",
+      "accentPressed": "#003B78",
+      "accentText": "#0054A8"
+    },
+    "darkHc": {
+      "accentRest": "#4AACF7",
+      "accentHovered": "#6BBBF8",
+      "accentPressed": "#8FD0FB",
+      "accentText": "#8FD0FB"
+    }
+  },
+  "logoUrl": "https://hexagon.global/wehexa/icon-512.png",
+  "copyrightUrl": "https://hexagon.global/wehexa/copyright",
+  "allowSelfRegistration": false,
+  "upstream": {
+    "android": "v26.11.1",
+    "ios": "release/26.11.3",
+    "web": "v1.12.36"
+  },
+  "webClientHost": "chat.wehexa.net",
+  "pushGatewayUrl": "https://push.wehexa.net"
+}

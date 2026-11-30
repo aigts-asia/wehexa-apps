@@ -1,0 +1,95 @@
+name: WeHexa Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "element-x-android tag/branch (empty = version pinned in brand.json)"
+        required: false
+        default: ""
+  push:
+    tags: ["v*"]
+    paths-ignore: ["docs/**", "*.md"]
+
+permissions:
+  contents: write
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 -Dkotlin.daemon.jvm.options=-Xmx3g
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout WeHexa brand kit
+        uses: actions/checkout@v4
+        with:
+          path: brand
+
+      - name: Resolve upstream version
+        id: ver
+        run: |
+          REF="${{ github.event.inputs.upstream_ref }}"
+          if [ -z "$REF" ]; then REF=$(jq -r .upstream.android brand/brand.json); fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout element-x-android ${{ steps.ver.outputs.ref }}
+        uses: actions/checkout@v4
+        with:
+          repository: element-hq/element-x-android
+          ref: ${{ steps.ver.outputs.ref }}
+          path: app
+          lfs: false
+
+      - name: Install image tools
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin && pip install pillow
+
+      - name: Apply WeHexa branding
+        run: |
+          python3 brand/scripts/make_assets.py
+          python3 brand/scripts/rebrand_android.py "$GITHUB_WORKSPACE/app"
+
+      - name: Set up JDK and Gradle (upstream action)
+        uses: ./app/.github/actions/setup-build
+        with:
+          free-disk-space: 'true'
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.WEHEXA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/wehexa.jks"
+            echo "WEHEXA_KEYSTORE_FILE=$RUNNER_TEMP/wehexa.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No WEHEXA_KEYSTORE_BASE64 secret: APK will be signed with the public debug key (testing only)."
+          fi
+
+      - name: Build F-Droid flavour release APK (no Google services)
+        working-directory: app
+        env:
+          WEHEXA_KEYSTORE_PASSWORD: ${{ secrets.WEHEXA_KEYSTORE_PASSWORD }}
+          WEHEXA_KEY_ALIAS: ${{ secrets.WEHEXA_KEY_ALIAS }}
+          WEHEXA_KEY_PASSWORD: ${{ secrets.WEHEXA_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleFdroidRelease --stacktrace --no-configuration-cache
+
+      - name: Collect APKs and patched source (AGPL)
+        run: |
+          mkdir -p out
+          for f in app/app/build/outputs/apk/fdroid/release/*.apk; do
+            cp "$f" "out/$(basename "$f" | sed 's/^app-fdroid/WeHexa-android/')"
+          done
+          tar --exclude='./.git' --exclude='*/build' -czf out/WeHexa-android-source.tar.gz -C app .
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wehexa-android-${{ steps.ver.outputs.ref }}
+          path: out/*
+
+      - name: Publish GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
